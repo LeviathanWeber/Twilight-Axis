@@ -61,6 +61,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/titles_pref = TITLES_M
 	var/clothes_pref = CLOTHES_M
 	var/voice_pack = VOICE_PACK_DEFAULT
+	var/estate_region = TRADE_REGION_KINGSFIELD
+	var/political_faction = POLITICAL_FACTION_NEUTRAL
 	var/voice_type = VOICE_TYPE_MASC	// LETHALSTONE EDIT: the type of soundpack the mob should use
 	var/datum/statpack/statpack	= new /datum/statpack/wildcard/fated // LETHALSTONE EDIT: the statpack we're giving our char instead of racial bonuses
 	var/datum/virtue/virtue = new /datum/virtue/none // LETHALSTONE EDIT: the virtue we get for not picking a statpack
@@ -276,7 +278,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	tat_build = new(src)
 
 	if(istype(C))
-		if(!IsGuestKey(C.key))
+		if(!IsGuestKey(C.key) || C.testing_bypass(TESTING_BYPASS_GUEST_SAVES))
 			load_path(C.ckey)
 			var/patreon_level = check_patreon_lvl(C.ckey)
 			switch(patreon_level)
@@ -549,6 +551,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		if(!key_bindings[key])
 			key_bindings[key] = oldkeys[key]
 	parent?.ensure_keys_set(src)
+	parent?.mob?.update_action_buttons() // TA EDIT
 
 /datum/preferences/proc/is_active_migrant()
 	if(!migrant)
